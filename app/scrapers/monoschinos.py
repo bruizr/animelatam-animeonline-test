@@ -5,7 +5,7 @@ from app.scrapers.common import get_html, normalize, episode_number, extract_epi
 BASE = "https://monoschinos.st"
 
 async def scrape(titles: list[str], episode: int):
-    search_url = f"{BASE}/?s={quote_plus(titles[0])}"
+    search_url = f"{BASE}/buscar?q={quote_plus(titles[0])}"
     final_url, html = await get_html(search_url)
     soup = BeautifulSoup(html, "html.parser")
     title_tokens = {token for title in titles for token in normalize(title).split() if len(token) > 3}

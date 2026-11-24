@@ -6,9 +6,8 @@ BASE = "https://animeav1.com"
 
 async def scrape(titles: list[str], episode: int):
     search_urls = list(dict.fromkeys(
-        url
+        f"{BASE}/catalogo?search={quote_plus(title)}"
         for title in titles[:4]
-        for url in (f"{BASE}/?s={quote_plus(title)}", f"{BASE}/buscar/{quote_plus(title)}/")
     ))
     series_links = []
     for search_url in search_urls:
