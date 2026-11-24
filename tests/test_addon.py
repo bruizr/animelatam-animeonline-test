@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 
 from app.kitsu import parse_kitsu_video_id
 from app.main import manifest
-from app.scrapers.common import episode_number, extract_episode_link, is_latino, is_spanish_subtitle_only
+from app.scrapers.common import episode_number, extract_episode_link, is_latino, is_spanish_subtitle_only, title_match_score
 from app.scrapers import scrape_all
 
 
@@ -38,6 +38,7 @@ class ScraperRuleTests(unittest.TestCase):
         self.assertIsNone(episode_number("temporada 12"))
         soup = BeautifulSoup('<a href="/serie-episode-3">Capítulo 3</a>', "html.parser")
         self.assertEqual(extract_episode_link(soup, "https://example.test/", ["Serie"], 3)[0], "https://example.test/serie-episode-3")
+        self.assertGreater(title_match_score("Ver One Piece", "/media/one-piece", ["One Piece"]), title_match_score("One Piece Film Gold", "/media/one-piece-film-gold", ["One Piece"]))
 
 
 class ScrapeOrchestrationTests(unittest.TestCase):

@@ -38,6 +38,27 @@ def episode_number(text: str):
     return None
 
 
+def title_match_score(text: str, href: str, titles: list[str]) -> int:
+    normalized_text = normalize(text)
+    normalized_href = normalize(href)
+    best = 0
+    for title in titles:
+        normalized_title = normalize(title)
+        tokens = [token for token in normalized_title.split() if token not in {"the", "and", "of", "a", "an"}]
+        if not tokens or not all(token in normalized_text or token in normalized_href for token in tokens):
+            continue
+        score = 10 * len(tokens)
+        display_text = normalized_text.removeprefix("ver ")
+        if display_text == normalized_title:
+            score += 100
+        slug = urlsplit(href).path.rstrip("/").split("/")[-1].lower()
+        title_slug = normalized_title.replace(" ", "-")
+        if slug in {title_slug, f"{title_slug}-sub-espanol"}:
+            score += 100
+        best = max(best, score)
+    return best
+
+
 def is_latino(label: str) -> bool:
     text = normalize(label)
     # Require a positive audio/dub label; a Spanish subtitle tag is insufficient.

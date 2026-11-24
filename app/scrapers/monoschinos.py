@@ -1,6 +1,6 @@
 from urllib.parse import quote_plus
 from bs4 import BeautifulSoup
-from app.scrapers.common import get_html, normalize, episode_number, extract_episode_link, find_video_sources, is_latino
+from app.scrapers.common import get_html, normalize, title_match_score, extract_episode_link, find_video_sources, is_latino
 
 BASE = "https://monoschinos.st"
 
@@ -8,14 +8,15 @@ async def scrape(titles: list[str], episode: int):
     search_url = f"{BASE}/buscar?q={quote_plus(titles[0])}"
     final_url, html = await get_html(search_url)
     soup = BeautifulSoup(html, "html.parser")
-    title_tokens = {token for title in titles for token in normalize(title).split() if len(token) > 3}
-    series_links = []
+    matches = []
     for a in soup.select("a[href]"):
-        text = normalize(a.get_text(" ", strip=True))
+        text = a.get_text(" ", strip=True)
         href = a.get("href", "")
-        if (href.startswith("/") or href.startswith(BASE)) and text and any(token in text for token in title_tokens):
-            series_links.append(href if href.startswith("http") else BASE + href)
-    for series_url in dict.fromkeys(series_links):
+        score = title_match_score(text, href, titles)
+        if score and (href.startswith("/") or href.startswith(BASE)):
+            matches.append((score, href if href.startswith("http") else BASE + href))
+    matches.sort(reverse=True)
+    for series_url in dict.fromkeys(url for _, url in matches[:3]):
         try:
             _, series_html = await get_html(series_url)
             series_soup = BeautifulSoup(series_html, "html.parser")
