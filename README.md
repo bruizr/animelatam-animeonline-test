@@ -24,5 +24,11 @@ Pruebas rápidas: `/manifest.json`, `/health` y `/stream/series/kitsu:1:1.json`.
 ## Nota sobre idioma
 Los scrapers solo deben devolver reproductores que indiquen explícitamente audio/doblaje latino. Una página marcada como "sub español" no se considera español latino. Si el sitio no expone una etiqueta verificable del idioma del audio, no se atribuye esa condición a la fuente.
 
-## Estado
-Base inicial del protocolo y de los scrapers. La extracción real de los reproductores debe validarse contra páginas de episodios concretas antes de considerar lista la versión pública.
+## AnimeLatam 0.2
+- Kitsu devuelve el título canónico y nombres alternativos; se usan en búsquedas.
+- MonosChinos y AnimeAV1 buscan en paralelo, con tiempos máximos y caché breve.
+- Solo se publican reproductores cuyo rótulo exponga explícitamente audio/doblaje latino. Una marca de subtítulos nunca basta.
+- `/health/scrapers` ejecuta una comprobación individual de cada scraper. Los errores se registran en los logs.
+- AnimeFLV permanece desactivado.
+
+La respuesta vacía es válida cuando ningún reproductor permite verificar explícitamente el audio latino. La accesibilidad de un sitio no demuestra que una fuente concreta reproduzca ni que tenga ese audio.

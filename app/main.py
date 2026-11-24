@@ -1,11 +1,14 @@
+import logging
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from app.kitsu import parse_kitsu_video_id, get_anime_title
-from app.scrapers import scrape_all
+from app.kitsu import parse_kitsu_video_id, get_anime_titles
+from app.scrapers import diagnose_scrapers, scrape_all
 
 APP_ID = "com.animelatam.stremio"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+logger = logging.getLogger("animelatam")
 
 app = FastAPI(title="AnimeLatam Stremio Addon", docs_url=None, redoc_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["GET", "OPTIONS"], allow_headers=["*"])
@@ -37,12 +40,17 @@ async def stream(media_type: str, video_id: str, request: Request):
         return {"streams": []}
     anime_id, episode = parsed
     try:
-        title = await get_anime_title(anime_id)
-        streams = await scrape_all(title, episode)
+        titles = await get_anime_titles(anime_id)
+        streams = await scrape_all(titles, episode)
         return {"streams": streams}
-    except Exception:
+    except Exception as exc:
         # Stremio expects a valid response even when a source is temporarily unavailable.
+        logger.exception("stream lookup failed anime_id=%s episode=%s error=%s", anime_id, episode, type(exc).__name__)
         return {"streams": []}
+
+@app.get("/health/scrapers")
+async def scrapers_health():
+    return {"scrapers": await diagnose_scrapers()}
 
 @app.get("/health")
 def health():
